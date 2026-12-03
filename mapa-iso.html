@@ -243,6 +243,24 @@
     .team h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.15rem; }
     .team-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
     .team-list li { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--ink); font-size: 1.05rem; font-weight: 700; }
+    .sources { margin-top: 28px; }
+    .sources-heading { margin: 0 0 14px; text-align: center; }
+    .sources-heading h2 { margin: 0; color: var(--ink); font-size: 1.5rem; }
+    .sources-heading p { margin: 4px 0 0; color: var(--muted); }
+    .reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .reference {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-left: 4px solid #2874a9;
+      border-radius: 9px;
+      background: #ffffffed;
+      break-inside: avoid;
+    }
+    .reference h3 { margin: 0 0 5px; color: var(--ink); font-size: .95rem; }
+    .reference p { margin: 5px 0; }
+    .citation { padding-left: 20px; text-indent: -20px; }
+    .source-note { color: var(--muted); font-size: .88rem; }
+    .reference a { color: #155e9b; overflow-wrap: anywhere; }
 
     @media (max-width: 700px) {
       .page { width: calc(100% - 20px); padding-top: 12px; }
@@ -296,6 +314,15 @@
       .team h2 { margin-bottom: 3px; font-size: 9pt; }
       .team-list { gap: 4px; font-size: 8pt; }
       .team-list li { padding: 2px 6px; font-size: 8pt; }
+      .sources { margin: 0; break-before: page; page-break-before: always; }
+      .sources-heading { margin-bottom: 8px; }
+      .sources-heading h2 { font-size: 15pt; }
+      .sources-heading p { margin-top: 2px; font-size: 8pt; }
+      .reference-grid { gap: 6px; }
+      .reference { padding: 6px 8px; border-left-width: 3px; border-radius: 5px; }
+      .reference h3 { margin-bottom: 2px; font-size: 8.5pt; }
+      .reference p { margin: 2px 0; font-size: 8pt; line-height: 1.2; }
+      .source-note { font-size: 7.5pt !important; }
     }
   </style>
 </head>
@@ -309,7 +336,7 @@
     <section class="team" aria-labelledby="team-heading">
       <h2 id="team-heading">Integrantes</h2>
       <ul class="team-list">
-        <li>Ramos Garcia Migeul Angel</li>
+        <li>Ramos Garcia Miguel Angel</li>
         <li>Yilver Cuellar Delgado</li>
         <li>Yohan Arias Buitrago</li>
       </ul>
@@ -448,6 +475,54 @@
 
     <p class="takeaway">El BIA orienta las estrategias y los planes de continuidad.</p>
     <p class="note"><strong>Nota:</strong> el BIA es especialmente relevante para ISO 22301; los requisitos concretos dependen del estándar aplicado y del alcance del sistema.</p>
+
+    <section class="sources" aria-labelledby="sources-heading">
+      <header class="sources-heading">
+        <h2 id="sources-heading">Fuentes recomendadas</h2>
+        <p>Referencias en formato APA 7 para continuidad del negocio, análisis de impacto, gestión del riesgo y resiliencia.</p>
+      </header>
+
+      <div class="reference-grid">
+        <article class="reference">
+          <h3>1. Norma principal sobre continuidad del negocio</h3>
+          <p class="citation">International Organization for Standardization. (2019). <em>ISO 22301:2019 Security and resilience — Business continuity management systems — Requirements</em>. ISO.</p>
+        </article>
+
+        <article class="reference">
+          <h3>2. Fundamentos del análisis de impacto al negocio (BIA)</h3>
+          <p class="citation">International Organization for Standardization. (2021). <em>ISO 22317:2021 Security and resilience — Business continuity management systems — Guidelines for business impact analysis (BIA)</em>. ISO.</p>
+        </article>
+
+        <article class="reference">
+          <h3>3. Directrices para implementar continuidad del negocio</h3>
+          <p class="citation">International Organization for Standardization. (2020). <em>ISO 22313:2020 Security and resilience — Business continuity management systems — Guidance on the use of ISO 22301</em>. ISO.</p>
+          <p class="source-note">Apoya el contexto, liderazgo, planificación, soporte, operación, evaluación del desempeño y mejora continua.</p>
+        </article>
+
+        <article class="reference">
+          <h3>4. Ciclo PHVA (Planificar-Hacer-Verificar-Actuar)</h3>
+          <p class="citation">International Organization for Standardization. (2015). <em>ISO 9001:2015 Quality management systems — Requirements</em>. ISO.</p>
+          <p class="source-note">La estructura PHVA se aplica ampliamente para la mejora continua en los sistemas de gestión ISO.</p>
+        </article>
+
+        <article class="reference">
+          <h3>5. Marco internacional de gestión del riesgo</h3>
+          <p class="citation">International Organization for Standardization. (2018). <em>ISO 31000:2018 Risk management — Guidelines</em>. ISO.</p>
+          <p class="source-note">Respalda la identificación, evaluación y tratamiento de riesgos, así como su relación con la continuidad del negocio.</p>
+        </article>
+
+        <article class="reference">
+          <h3>6. Investigación académica sobre continuidad y crisis</h3>
+          <p class="citation">Herbane, B. (2010). Small business research: Time for a crisis-based view. <em>International Small Business Journal, 28</em>(1), 43–64. <a href="https://doi.org/10.1177/0266242609350804">https://doi.org/10.1177/0266242609350804</a></p>
+          <p class="source-note">Aborda la resiliencia organizacional y la continuidad del negocio.</p>
+        </article>
+
+        <article class="reference">
+          <h3>7. Investigación académica sobre resiliencia organizacional</h3>
+          <p class="citation">Burnard, K., &amp; Bhamra, R. (2011). Organisational resilience: Development of a conceptual framework for organisational responses. <em>International Journal of Production Research, 49</em>(18), 5581–5599. <a href="https://doi.org/10.1080/00207543.2011.563827">https://doi.org/10.1080/00207543.2011.563827</a></p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <script>
