@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123d70">
+  <title>Mapa conceptual | Sistema de Gestión ISO</title>
+  <style>
+    :root {
+      --ink: #123d70;
+      --muted: #526b82;
+      --paper: #f5f9fc;
+      --line: #c9ddeb;
+      --plan: #35a9e7;
+      --do: #13aebd;
+      --check: #5aae53;
+      --act: #ff892d;
+      --c4: #3275b8;
+      --c5: #d47a25;
+      --c6: #cc4e58;
+      --c7: #398e91;
+      --c8: #49854e;
+      --c9: #a17b13;
+      --c10: #8056a1;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        linear-gradient(rgba(236, 246, 253, .58), rgba(236, 246, 253, .68)),
+        url("fondo-iso.png") center center / cover fixed;
+      color: var(--ink);
+      font: 15px/1.45 "Segoe UI", Arial, sans-serif;
+    }
+
+    button { font: inherit; }
+    .page { width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 34px; }
+    .topline { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .control {
+      padding: 8px 13px;
+      border: 1px solid #aac5dc;
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px #123d7010;
+    }
+    .control:hover { background: #eaf5fc; }
+    .control:focus-visible, summary:focus-visible { outline: 3px solid #ffbd52; outline-offset: 3px; }
+
+    .main-title {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 17px 24px;
+      border-radius: 15px;
+      background: linear-gradient(110deg, #0d5792, #176da8);
+      color: white;
+      text-align: center;
+      box-shadow: 0 7px 18px #12558b25;
+    }
+    .main-title h1 { margin: 0; font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.2; }
+    .main-title p { margin: 5px 0 0; color: #d8efff; }
+
+    .relation { margin: 8px 0; color: #174e7e; text-align: center; font-weight: 700; }
+    .down-arrow { display: block; font-size: 1.65rem; line-height: 1.1; }
+
+    .cycle-box {
+      padding: 13px 15px 11px;
+      border: 2px solid #8cc9f2;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #e1f3ff, #d6edfc);
+    }
+    .cycle-box h2 { margin: 0 0 10px; text-align: center; font-size: 1.25rem; }
+    .cycle-scroll, .diagram-scroll { overflow-x: auto; scrollbar-color: #9dc5e2 #eaf3f9; }
+    .phase-row { display: grid; min-width: 720px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; }
+    details { min-width: 0; }
+    summary { cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+
+    .phase { position: relative; min-width: 0; }
+    .phase:not(:last-child)::after {
+      position: absolute;
+      top: 10px;
+      right: -25px;
+      color: #1769aa;
+      content: "➜";
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+    .phase-label {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--phase);
+      color: white;
+      text-align: center;
+      font-size: 1.08rem;
+      font-weight: 800;
+      box-shadow: 0 3px 7px #123d7020;
+    }
+    .phase.plan { --phase: var(--plan); }
+    .phase.do { --phase: var(--do); }
+    .phase.check { --phase: var(--check); }
+    .phase.act { --phase: var(--act); }
+    .phase-info {
+      margin: 7px 0 0;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      font-size: .86rem;
+      text-align: center;
+    }
+    .phase-info p { margin: 0; }
+    .return-flow {
+      margin: 12px auto 0;
+      padding-top: 6px;
+      border-top: 3px solid #1769aa;
+      color: #174e7e;
+      text-align: center;
+      font-weight: 700;
+    }
+    .return-flow span { display: inline-block; margin-right: 7px; font-size: 1.2rem; }
+
+    .connections {
+      display: grid;
+      min-width: 950px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 5px 0 8px;
+    }
+    .connection { text-align: center; color: #315d7e; font-size: .87rem; font-weight: 700; }
+    .connection b { display: block; color: #1769aa; font-size: 1.6rem; line-height: 1.1; }
+
+    .columns {
+      display: grid;
+      min-width: 950px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    .phase-column {
+      min-height: 300px;
+      padding: 7px;
+      border: 2px solid var(--phase);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--phase) 8%, white);
+    }
+    .phase-column.plan { --phase: var(--plan); }
+    .phase-column.do { --phase: var(--do); }
+    .phase-column.check { --phase: var(--check); }
+    .phase-column.act { --phase: var(--act); }
+    .column-heading {
+      margin: -1px -1px 8px;
+      padding: 8px 5px;
+      border-radius: 8px 8px 5px 5px;
+      background: var(--phase);
+      color: white;
+      text-align: center;
+      font-size: 1.03rem;
+      font-weight: 850;
+      letter-spacing: .03em;
+    }
+
+    .concept {
+      margin: 7px 0;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, white);
+      border-radius: 9px;
+      background: white;
+      box-shadow: 0 2px 6px #123d700d;
+    }
+    .concept.c4 { --accent: var(--c4); }
+    .concept.c5 { --accent: var(--c5); }
+    .concept.c6 { --accent: var(--c6); }
+    .concept.c7 { --accent: var(--c7); }
+    .concept.c8 { --accent: var(--c8); }
+    .concept.c9 { --accent: var(--c9); }
+    .concept.c10 { --accent: var(--c10); }
+    .concept.bia { --accent: #079d9d; }
+    .concept > summary {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      color: #173f68;
+      font-weight: 800;
+    }
+    .concept > summary:hover { background: color-mix(in srgb, var(--accent) 8%, white); }
+    .concept > summary::after { flex: 0 0 auto; margin-left: auto; color: var(--accent); content: "＋"; font-size: 1.1rem; }
+    .concept[open] > summary::after { content: "−"; }
+    .concept-number {
+      display: inline-grid;
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      place-items: center;
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--accent) 13%, white);
+      color: var(--accent);
+      font-size: .78rem;
+    }
+    .concept-title { min-width: 0; }
+    .concept-list { margin: 0; padding: 0 12px 11px 33px; color: #324e69; font-size: .88rem; }
+    .concept-list li { margin: 4px 0; padding-left: 1px; }
+    .concept-list li::marker { color: var(--accent); }
+    .callout {
+      margin: 2px 0 7px;
+      padding: 8px;
+      border-radius: 7px;
+      background: #e3f5f7;
+      color: #245c68;
+      text-align: center;
+      font-size: .82rem;
+    }
+
+    .takeaway {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #cce8f8;
+      color: #124a7e;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .note { margin: 12px 3px 0; color: var(--muted); font-size: .85rem; }
+    .team {
+      margin: 0 0 14px;
+      padding: 12px 16px;
+      border: 1px solid #b7d4e9;
+      border-radius: 12px;
+      background: #e8f4fc;
+      color: var(--muted);
+      text-align: center;
+    }
+    .team h2 { margin: 0 0 8px; color: var(--ink); font-size: 1.15rem; }
+    .team-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .team-list li { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--ink); font-size: 1.05rem; font-weight: 700; }
+
+    @media (max-width: 700px) {
+      .page { width: calc(100% - 20px); padding-top: 12px; }
+      .topline { justify-content: center; }
+      .main-title { padding: 14px; }
+      .cycle-box { padding: 10px; }
+      .connections, .columns { min-width: 900px; }
+      .diagram-scroll { padding-bottom: 8px; }
+      .phase-row { align-items: start; }
+    }
+
+    @page { size: A4 landscape; margin: 6mm; }
+
+    @media print {
+      html, body { width: 100%; margin: 0; background: white !important; }
+      body { font-size: 8pt; line-height: 1.15; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .page { width: 100%; margin: 0; padding: 0; }
+      .topline { display: none; }
+      .main-title { width: 70%; padding: 5px 10px; border-radius: 7px; box-shadow: none; }
+      .main-title h1 { font-size: 14pt; }
+      .main-title p { margin-top: 2px; font-size: 8pt; }
+      .cycle-scroll, .diagram-scroll { overflow: visible; }
+      .relation { margin: 3px 0; font-size: 7pt; }
+      .down-arrow { font-size: 10pt; }
+      .cycle-box { padding: 5px 7px; border-width: 1px; border-radius: 7px; }
+      .cycle-box h2 { margin: 0 0 4px; font-size: 9pt; }
+      .phase-row, .connections, .columns { min-width: 0; }
+      .phase-row { gap: 18px; }
+      .phase:not(:last-child)::after { top: 3px; right: -15px; font-size: 10pt; }
+      .phase-label { padding: 4px; border-radius: 4px; font-size: 8pt; }
+      .phase-info { margin-top: 3px; padding: 4px; border-radius: 4px; font-size: 7pt; }
+      .return-flow { margin-top: 4px; padding-top: 3px; border-top-width: 1px; font-size: 7pt; }
+      .return-flow span { font-size: 9pt; }
+      .connections { margin: 2px 0 3px; }
+      .connection { font-size: 6.5pt; }
+      .connection b { font-size: 10pt; }
+      .columns { gap: 4px; }
+      .phase-column { min-height: 0; padding: 4px; border-width: 1px; border-radius: 6px; }
+      .column-heading { margin: -1px -1px 4px; padding: 4px 2px; border-radius: 4px; font-size: 8pt; }
+      .concept { margin: 3px 0; border-radius: 5px; box-shadow: none; break-inside: avoid; }
+      .concept > summary { gap: 4px; padding: 4px; border-left-width: 2px; font-size: 7pt; }
+      .concept > summary::after { display: none; }
+      .concept-number { width: 18px; height: 18px; flex-basis: 18px; border-radius: 4px; font-size: 6pt; }
+      details:not([open]) > :not(summary) { display: block !important; }
+      .concept-list { margin: 0; padding: 0 4px 4px 20px; font-size: 6.5pt; line-height: 1.12; }
+      .concept-list li { margin: 1px 0; }
+      .callout { margin: 2px 3px 4px; padding: 3px; font-size: 6pt; }
+      .takeaway { margin-top: 5px; padding: 5px; border-radius: 5px; font-size: 9pt; }
+      .note { margin: 4px 2px 0; font-size: 6.5pt; }
+      .team { margin: 0 0 5px; padding: 4px; border-radius: 5px; }
+      .team h2 { margin-bottom: 3px; font-size: 9pt; }
+      .team-list { gap: 4px; font-size: 8pt; }
+      .team-list li { padding: 2px 6px; font-size: 8pt; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline">
+      <button class="control" id="toggle-all" type="button" aria-expanded="false">＋ Desplegar listas</button>
+      <button class="control" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+    <section class="team" aria-labelledby="team-heading">
+      <h2 id="team-heading">Integrantes</h2>
+      <ul class="team-list">
+        <li>Ramos Garcia Migeul Angel</li>
+        <li>Yilver Cuellar Delgado</li>
+        <li>Yohan Arias Buitrago</li>
+      </ul>
+    </section>
+
+    <header class="main-title">
+      <h1>Sistema de Gestión basado en Estándares ISO</h1>
+      <p>ISO 9001 · ISO/IEC 27001 · ISO 22301 | Cláusulas 4 a 10</p>
+    </header>
+
+    <p class="relation">se mejora mediante<span class="down-arrow" aria-hidden="true">↓</span></p>
+
+    <section class="cycle-box" aria-labelledby="phva-title">
+      <h2 id="phva-title">PHVA · Mejora continua</h2>
+      <div class="cycle-scroll">
+        <div class="phase-row">
+          <section class="phase plan">
+            <div class="phase-label">PLANIFICAR</div>
+            <div class="phase-info"><p>Establecer objetivos, procesos, recursos y acciones para tratar riesgos y oportunidades.</p></div>
+          </section>
+          <section class="phase do">
+            <div class="phase-label">HACER</div>
+            <div class="phase-info"><p>Implementar los procesos, controles y planes definidos por la organización.</p></div>
+          </section>
+          <section class="phase check">
+            <div class="phase-label">VERIFICAR</div>
+            <div class="phase-info"><p>Realizar seguimiento, medición, análisis y evaluación de los resultados.</p></div>
+          </section>
+          <section class="phase act">
+            <div class="phase-label">ACTUAR</div>
+            <div class="phase-info"><p>Corregir desviaciones, aplicar mejoras y retroalimentar la planificación.</p></div>
+          </section>
+        </div>
+      </div>
+      <div class="return-flow"><span aria-hidden="true">↶</span>Actuar retroalimenta y permite ajustar la planificación</div>
+    </section>
+
+    <section class="diagram-scroll" aria-label="Relación entre el ciclo PHVA y las cláusulas">
+      <div class="connections" aria-hidden="true">
+        <div class="connection">comprende<b>↓</b></div>
+        <div class="connection">comprende<b>↓</b></div>
+        <div class="connection">comprende<b>↓</b></div>
+        <div class="connection">comprende<b>↓</b></div>
+      </div>
+
+      <div class="columns">
+        <section class="phase-column plan" aria-labelledby="plan-heading">
+          <h2 class="column-heading" id="plan-heading">PLANIFICAR</h2>
+          <details class="concept c4">
+            <summary><span class="concept-number">4</span><span class="concept-title">Contexto de la organización</span></summary>
+            <ul class="concept-list">
+              <li>Factores internos y externos.</li>
+              <li>Necesidades de las partes interesadas.</li>
+              <li>Alcance del sistema de gestión.</li>
+              <li>Procesos organizacionales.</li>
+            </ul>
+          </details>
+          <details class="concept c5">
+            <summary><span class="concept-number">5</span><span class="concept-title">Liderazgo</span></summary>
+            <ul class="concept-list">
+              <li>Compromiso de la alta dirección.</li>
+              <li>Política organizacional.</li>
+              <li>Roles y responsabilidades.</li>
+              <li>Enfoque al cliente y partes interesadas.</li>
+            </ul>
+          </details>
+          <details class="concept c6">
+            <summary><span class="concept-number">6</span><span class="concept-title">Planificación</span></summary>
+            <ul class="concept-list">
+              <li>Riesgos y oportunidades.</li>
+              <li>Objetivos del sistema de gestión.</li>
+              <li>Planes de acción y cambios planificados.</li>
+            </ul>
+          </details>
+          <details class="concept c7">
+            <summary><span class="concept-number">7</span><span class="concept-title">Soporte</span></summary>
+            <ul class="concept-list">
+              <li>Recursos, competencia y capacitación.</li>
+              <li>Comunicación y conciencia organizacional.</li>
+              <li>Información documentada.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="phase-column do" aria-labelledby="do-heading">
+          <h2 class="column-heading" id="do-heading">HACER</h2>
+          <details class="concept c8">
+            <summary><span class="concept-number">8</span><span class="concept-title">Operación</span></summary>
+            <ul class="concept-list">
+              <li>Control operacional e implementación de procesos.</li>
+              <li>Gestión de proveedores.</li>
+              <li>Continuidad y ejecución de actividades.</li>
+            </ul>
+          </details>
+          <p class="relation">incluye el análisis para priorizar la continuidad</p>
+          <details class="concept bia">
+            <summary><span class="concept-number">BIA</span><span class="concept-title">Análisis del Impacto del Negocio</span></summary>
+            <ul class="concept-list">
+              <li>Identifica procesos y actividades críticos.</li>
+              <li>Determina impactos operacionales, financieros y reputacionales.</li>
+              <li>Se relaciona con el análisis de riesgos y amenazas.</li>
+              <li>Prioriza actividades y tiempos de recuperación.</li>
+              <li>Apoya la continuidad del negocio, especialmente en ISO 22301.</li>
+            </ul>
+            <p class="callout">El BIA complementa, pero no sustituye, la evaluación de riesgos.</p>
+          </details>
+        </section>
+
+        <section class="phase-column check" aria-labelledby="check-heading">
+          <h2 class="column-heading" id="check-heading">VERIFICAR</h2>
+          <details class="concept c9">
+            <summary><span class="concept-number">9</span><span class="concept-title">Evaluación del desempeño</span></summary>
+            <ul class="concept-list">
+              <li>Seguimiento y medición.</li>
+              <li>Indicadores de desempeño.</li>
+              <li>Auditorías internas.</li>
+              <li>Revisión por la dirección.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="phase-column act" aria-labelledby="act-heading">
+          <h2 class="column-heading" id="act-heading">ACTUAR</h2>
+          <details class="concept c10">
+            <summary><span class="concept-number">10</span><span class="concept-title">Mejoramiento</span></summary>
+            <ul class="concept-list">
+              <li>No conformidades.</li>
+              <li>Acciones correctivas.</li>
+              <li>Mejora continua.</li>
+              <li>Innovación y optimización de procesos.</li>
+            </ul>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <p class="takeaway">El BIA orienta las estrategias y los planes de continuidad.</p>
+    <p class="note"><strong>Nota:</strong> el BIA es especialmente relevante para ISO 22301; los requisitos concretos dependen del estándar aplicado y del alcance del sistema.</p>
+  </main>
+
+  <script>
+    const toggleAll = document.getElementById("toggle-all");
+    const dropdowns = document.querySelectorAll(".concept");
+
+    toggleAll.addEventListener("click", () => {
+      const shouldOpen = toggleAll.getAttribute("aria-expanded") !== "true";
+      dropdowns.forEach((dropdown) => { dropdown.open = shouldOpen; });
+      toggleAll.setAttribute("aria-expanded", String(shouldOpen));
+      toggleAll.textContent = shouldOpen ? "− Contraer listas" : "＋ Desplegar listas";
+    });
+
+    dropdowns.forEach((dropdown) => {
+      dropdown.addEventListener("toggle", () => {
+        const allOpen = Array.from(dropdowns).every((item) => item.open);
+        toggleAll.setAttribute("aria-expanded", String(allOpen));
+        toggleAll.textContent = allOpen ? "− Contraer listas" : "＋ Desplegar listas";
+      });
+    });
+  </script>
+</body>
+</html>
